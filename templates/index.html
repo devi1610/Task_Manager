@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- TITLE -->
+    <h1 style="text-align:center; font-weight:600;">
+        📝 Task Manager
+    </h1>
+
+    <!-- ADD TASK CARD -->
+    <div class="card">
+        <form action="/add" method="POST">
+
+            <input type="text" name="task" placeholder="Enter your task..." required>
+
+            <input type="date" name="due_date">
+
+            <button type="submit">Add Task</button>
+
+        </form>
+    </div>
+
+    <!-- SEARCH CARD -->
+    <div class="card">
+        <input type="text" id="searchInput" placeholder="🔍 Search tasks..." onkeyup="searchTasks()">
+    </div>
+
+    <!-- ACTIVE TASKS -->
+    <div class="card">
+        <h3>Your Tasks</h3>
+
+        <ul>
+            {% for t in tasks %}
+                <li class="{% if t.done == 1 %}done{% endif %}">
+
+                    <!-- TASK INFO -->
+                    <div>
+                        <b>{{ t.task }}</b><br>
+
+                        <small>
+                            📅 
+                            {% if t.due_date %}
+                                {{ t.due_date }}
+                            {% else %}
+                                No due date
+                            {% endif %}
+                        </small>
+                    </div>
+
+                    <!-- ACTIONS -->
+                    <div>
+                        <a href="/done/{{ t.id }}">✔</a>
+                        <a href="/delete/{{ t.id }}">❌</a>
+                        <button type="button" onclick="toggleEdit(this)">✏️</button>
+                    </div>
+
+                    <!-- EDIT FORM -->
+                    <form action="/edit/{{ t.id }}" method="POST" class="edit-form">
+                        <input type="text" name="task" value="{{ t.task }}">
+                        <button type="submit">Save</button>
+                    </form>
+
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- DELETED TASKS -->
+    {% if deleted_tasks %}
+    <div class="card">
+
+        <h3>Deleted Tasks</h3>
+
+        <a href="/empty-trash">🗑️ Empty Trash</a>
+
+        <ul>
+            {% for t in deleted_tasks %}
+                <li>
+                    <span>{{ t.task }}</span>
+                    <a href="/restore/{{ t.id }}">🔄 Restore</a>
+                </li>
+            {% endfor %}
+        </ul>
+
+    </div>
+    {% endif %}
+
+    <!-- DASHBOARD -->
+    <div class="card">
+
+        <h3>📊 Dashboard</h3>
+
+        <div class="dashboard">
+            <div>
+                <b>Total Tasks</b><br>
+                {{ total }}
+            </div>
+
+            <div>
+                <b>Deleted</b><br>
+                {{ deleted }}
+            </div>
+        </div>
+
+        <br>
+
+        <button onclick="toggleDark()">Dark Mode</button>
+
+    </div>
+
+    <!-- LOGOUT -->
+    <div class="card" style="text-align:center;">
+        <a href="/logout">Logout</a>
+    </div>
+
+</div>
+
+<!-- JS -->
+<script>
+function toggleEdit(btn) {
+    let li = btn.closest("li");
+    let form = li.querySelector(".edit-form");
+
+    form.style.display = form.style.display === "block" ? "none" : "block";
+}
+
+function searchTasks() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let tasks = document.querySelectorAll("li");
+
+    tasks.forEach(t => {
+        t.style.display = t.innerText.toLowerCase().includes(input) ? "flex" : "none";
+    });
+}
+
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
